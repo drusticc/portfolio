@@ -91,7 +91,14 @@
           "url": "https://synthdicate.com/"
         }
       ],
-      "media": []
+      "media": [
+        {
+          "type": "image",
+          "src": "synthdicate-website.png",
+          "alt": "Synthdicate Entertainment website",
+          "caption": "Synthdicate Entertainment — the website developed using Astro and GSAP."
+        }
+      ]
     },
     {
       "slug": "scbscn",
@@ -143,7 +150,14 @@
           "url": "https://hiasd05.itch.io/head-over-healed"
         }
       ],
-      "media": []
+      "media": [
+        {
+          "type": "image",
+          "src": "head-overhealed.png",
+          "alt": "Head Overhealed game screenshot",
+          "caption": "Head Overhealed — the 2D game developed during a 48-hour game jam."
+        }
+      ]
     }
   ]
 }
