@@ -105,7 +105,26 @@
       "overview": "I am currently working on a nine-person team as a developer building a platform for nursing students and faculty to use during practice clinical assessments. The platform lets observing students record what the student being assessed does well and where they could improve, while also allowing faculty to provide a direct feedback report to the student after the assessment. We use an agile approach to development with an iterative release structure. We are using Next.js and Supabase. I developed the entire instructor workflow allowing them to view current and past sessions, as well as review individual students' responses to previous assessments. Careful consideration was made to ensure the UX would be enjoyable for instructors when trying to find a specific session easily.",
       "reflection": "This project has strengthened my teamwork abilities, as well as my client and supervisor communication skills. I gained experience workshopping ideas and translating client needs into technical designs and implementation. The stories I have developed so far have reminded me of the importance of creating interfaces for the user, and how to stay conscious of that from workshop to release.",
       "links": [],
-      "media": []
+      "media": [
+        {
+          "type": "image",
+          "src": "scbscn-sessions.png",
+          "alt": "Assessment session list with search, month and year filters, and sorting",
+          "caption": "Session management — search, filter and sort assessment sessions."
+        },
+        {
+          "type": "image",
+          "src": "scbscn-session-details.png",
+          "alt": "Assessment session details and respondent list",
+          "caption": "Session details — review assessment information and access individual responses."
+        },
+        {
+          "type": "image",
+          "src": "scbscn-response-review.png",
+          "alt": "Individual assessment response with recorded answers and critical safety error",
+          "caption": "Response review — inspect recorded answers, lost-mark reasons and critical safety errors."
+        }
+      ]
     },
     {
       "slug": "head-overhealed",
