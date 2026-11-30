@@ -45,15 +45,34 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
       <div class="prose">
         <p>{project.overview}</p>
         {project.slug === 'scbscn' && (
-          <div class="workflow-evidence">
+          <div class="workflow-evidence" data-workflow-gallery>
             {project.media.map((item) => (
               <figure>
-                <a href={home + item.src} target="_blank" rel="noopener noreferrer">
+                <a href={home + item.src} data-gallery-image aria-label={`Enlarge: ${item.alt}`}>
                   <img src={home + item.src} alt={item.alt} loading="lazy" />
                 </a>
                 <figcaption>{item.caption}</figcaption>
               </figure>
             ))}
+            <dialog class="evidence-modal" aria-label="Assessment platform screenshot gallery">
+              <div class="modal-toolbar">
+                <span data-gallery-count aria-live="polite"></span>
+                <button type="button" data-gallery-close aria-label="Close gallery">Close ×</button>
+              </div>
+              <div class="modal-stage">
+                <button type="button" data-gallery-prev aria-label="Previous screenshot">‹</button>
+                <img data-gallery-preview alt="" />
+                <button type="button" data-gallery-next aria-label="Next screenshot">›</button>
+              </div>
+              <p data-gallery-caption></p>
+              <div class="modal-thumbnails">
+                {project.media.map((item, index) => (
+                  <button type="button" data-gallery-thumb={index} aria-label={item.alt}>
+                    <img src={home + item.src} alt="" />
+                  </button>
+                ))}
+              </div>
+            </dialog>
           </div>
         )}
       </div>
@@ -71,13 +90,76 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
   </article>
 </Site>
 
+<script>
+  function setupGalleries() {
+    document.querySelectorAll<HTMLElement>('[data-workflow-gallery]').forEach((gallery) => {
+      if (gallery.dataset.ready) return;
+      const dialog = gallery.querySelector<HTMLDialogElement>('dialog');
+      const links = Array.from(gallery.querySelectorAll<HTMLAnchorElement>('[data-gallery-image]'));
+      const preview = gallery.querySelector<HTMLImageElement>('[data-gallery-preview]');
+      const count = gallery.querySelector<HTMLElement>('[data-gallery-count]');
+      const caption = gallery.querySelector<HTMLElement>('[data-gallery-caption]');
+      const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
+      if (!dialog || !preview || !count || !caption || !links.length) return;
+      gallery.dataset.ready = 'true';
+      let current = 0;
+      let opener: HTMLAnchorElement | undefined;
+      function show(index: number) {
+        current = (index + links.length) % links.length;
+        const link = links[current];
+        preview!.src = link.href;
+        preview!.alt = link.querySelector('img')?.alt ?? '';
+        count!.textContent = (current + 1) + ' / ' + links.length;
+        caption!.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+        thumbs.forEach((thumb, i) => thumb.setAttribute('aria-pressed', String(i === current)));
+      }
+      links.forEach((link, i) => link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || typeof dialog.showModal !== 'function') return;
+        event.preventDefault();
+        opener = link;
+        show(i);
+        dialog.showModal();
+      }));
+      thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i)));
+      gallery.querySelector('[data-gallery-prev]')?.addEventListener('click', () => show(current - 1));
+      gallery.querySelector('[data-gallery-next]')?.addEventListener('click', () => show(current + 1));
+      gallery.querySelector('[data-gallery-close]')?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+        }
+      });
+      dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', () => opener?.focus());
+    });
+  }
+  setupGalleries();
+  document.addEventListener('astro:page-load', setupGalleries);
+</script>
+
 <style>
-  .workflow-evidence { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
-  .workflow-evidence figure { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 1rem; margin: 0; }
-  .workflow-evidence a { display: block; max-width: 24rem; }
-  .workflow-evidence img { display: block; width: 100%; height: auto; border: var(--line); }
-  .workflow-evidence figcaption { font: 500 .875rem/1.5 var(--label); }
+  .workflow-evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin-top: 1.75rem; }
+  .workflow-evidence figure { min-width: 0; margin: 0; }
+  .workflow-evidence a { display: block; cursor: zoom-in; }
+  .workflow-evidence figure img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #171717; border: var(--line); }
+  .workflow-evidence figcaption { margin-top: .5rem; font: 500 .75rem/1.4 var(--label); }
+  .evidence-modal { box-sizing: border-box; width: min(94vw, 90rem); max-width: none; max-height: 94dvh; padding: clamp(.75rem, 2vw, 1.5rem); margin: auto; color: #eee; background: #171717; border: 1px solid #666; overflow: auto; }
+  .evidence-modal::backdrop { background: rgb(0 0 0 / .82); }
+  .modal-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+  .evidence-modal button { cursor: pointer; color: inherit; background: transparent; border: 1px solid #777; padding: .45rem .7rem; font: inherit; }
+  .modal-stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem; }
+  .modal-stage button { font-size: 1.5rem; }
+  .modal-stage img { display: block; width: 100%; max-height: 65dvh; object-fit: contain; }
+  .evidence-modal p { margin: .75rem 0; font: 500 .875rem/1.4 var(--label); }
+  .modal-thumbnails { display: flex; justify-content: center; gap: .5rem; }
+  .modal-thumbnails button { width: min(18%, 7rem); padding: .2rem; opacity: .65; }
+  .modal-thumbnails button[aria-pressed="true"] { opacity: 1; border-color: white; }
+  .modal-thumbnails img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; }
   @media (max-width: 34rem) {
-    .workflow-evidence figure { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+    .workflow-evidence { gap: .4rem; }
+    .workflow-evidence figcaption { font-size: .7rem; overflow-wrap: anywhere; }
+    .modal-stage { gap: .25rem; }
+    .modal-stage button { padding: .25rem; }
   }
 </style>
