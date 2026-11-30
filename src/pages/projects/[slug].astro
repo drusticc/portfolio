@@ -27,7 +27,7 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
       )}
     </header>
 
-    {project.media.length > 0 && (
+    {project.slug !== 'scbscn' && project.media.length > 0 && (
       <div class="gallery">
         {project.media.map((item) => (
           <figure>
@@ -42,7 +42,21 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
 
     <section class="frame-section split">
       <h2>Overview &amp; process</h2>
-      <div class="prose"><p>{project.overview}</p></div>
+      <div class="prose">
+        <p>{project.overview}</p>
+        {project.slug === 'scbscn' && (
+          <div class="workflow-evidence">
+            {project.media.map((item) => (
+              <figure>
+                <a href={home + item.src} target="_blank" rel="noopener noreferrer">
+                  <img src={home + item.src} alt={item.alt} loading="lazy" />
+                </a>
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
     <section class="frame-section split">
       <h2>Reflection</h2>
@@ -56,3 +70,14 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
     </nav>
   </article>
 </Site>
+
+<style>
+  .workflow-evidence { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
+  .workflow-evidence figure { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 1rem; margin: 0; }
+  .workflow-evidence a { display: block; max-width: 24rem; }
+  .workflow-evidence img { display: block; width: 100%; height: auto; border: var(--line); }
+  .workflow-evidence figcaption { font: 500 .875rem/1.5 var(--label); }
+  @media (max-width: 34rem) {
+    .workflow-evidence figure { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  }
+</style>
