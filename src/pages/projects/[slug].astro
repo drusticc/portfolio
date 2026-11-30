@@ -27,9 +27,9 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
       )}
     </header>
 
-    {project.slug !== 'scbscn' && project.media.length > 0 && (
+    {project.media.some((item) => item.type !== 'image') && (
       <div class="gallery">
-        {project.media.map((item) => (
+        {project.media.filter((item) => item.type !== 'image').map((item) => (
           <figure>
             {item.type === 'video'
               ? <video controls preload="metadata" src={home + item.src} aria-label={item.alt}></video>
@@ -44,9 +44,9 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
       <h2>Overview &amp; process</h2>
       <div class="prose">
         <p>{project.overview}</p>
-        {project.slug === 'scbscn' && (
-          <div class="workflow-evidence" data-workflow-gallery>
-            {project.media.map((item) => (
+        {project.media.some((item) => item.type === 'image') && (
+          <div class:list={["workflow-evidence", { "single-image": project.media.filter((item) => item.type === "image").length === 1 }]} data-workflow-gallery>
+            {project.media.filter((item) => item.type === 'image').map((item) => (
               <figure>
                 <a href={home + item.src} data-gallery-image aria-label={`Enlarge: ${item.alt}`}>
                   <img src={home + item.src} alt={item.alt} loading="lazy" />
@@ -54,7 +54,7 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
                 <figcaption>{item.caption}</figcaption>
               </figure>
             ))}
-            <dialog class="evidence-modal" aria-label="Assessment platform screenshot gallery">
+            <dialog class="evidence-modal" aria-label={`${project.title} screenshot gallery`}>
               <div class="modal-toolbar">
                 <span data-gallery-count aria-live="polite"></span>
                 <button type="button" data-gallery-close aria-label="Close gallery">Close ×</button>
@@ -66,7 +66,7 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
               </div>
               <p data-gallery-caption></p>
               <div class="modal-thumbnails">
-                {project.media.map((item, index) => (
+                {project.media.filter((item) => item.type === 'image').map((item, index) => (
                   <button type="button" data-gallery-thumb={index} aria-label={item.alt}>
                     <img src={home + item.src} alt="" />
                   </button>
@@ -102,6 +102,9 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
       const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
       if (!dialog || !preview || !count || !caption || !links.length) return;
       gallery.dataset.ready = 'true';
+      if (links.length === 1) {
+        gallery.querySelectorAll<HTMLElement>('[data-gallery-prev], [data-gallery-next], .modal-thumbnails').forEach((element) => element.style.display = 'none');
+      }
       let current = 0;
       let opener: HTMLAnchorElement | undefined;
       function show(index: number) {
@@ -140,6 +143,7 @@ const others = portfolio.projects.filter((entry) => entry.slug !== project.slug)
 
 <style>
   .workflow-evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin-top: 1.75rem; }
+  .workflow-evidence.single-image { grid-template-columns: minmax(0, 1fr); max-width: 24rem; }
   .workflow-evidence figure { min-width: 0; margin: 0; }
   .workflow-evidence a { display: block; cursor: zoom-in; }
   .workflow-evidence figure img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #171717; border: var(--line); }
